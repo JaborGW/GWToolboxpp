@@ -44,3 +44,7 @@ option(GWTOOLBOX_BUILD_EXAMPLE_PLUGIN "Build the ExamplePlugin sample (plugin-au
 if(GWTOOLBOX_BUILD_EXAMPLE_PLUGIN)
     add_tb_plugin(ExamplePlugin)
 endif()
+
+if(EXISTS "${PROJECT_SOURCE_DIR}/plugins/speedrun/CMakeLists.txt")
+    add_subdirectory(plugins/speedrun)
+endif()
