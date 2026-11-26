@@ -28,6 +28,12 @@ target_link_libraries(plugin_base INTERFACE
     )
 target_compile_definitions(plugin_base INTERFACE BUILD_DLL)
 
+# Experimental: plugins bind gwca_open.dll (the open GWCA, next to the plugin) instead of the toolbox's gwca.dll.
+option(GWTOOLBOX_PLUGINS_OPEN_GWCA "Plugins use gwca_open.dll from the plugins folder" OFF)
+if(GWTOOLBOX_PLUGINS_OPEN_GWCA)
+    target_compile_definitions(plugin_base INTERFACE GWTOOLBOX_PLUGINS_OPEN_GWCA)
+endif()
+
 macro(add_tb_plugin PLUGIN)
     add_library(${PLUGIN} SHARED)
     file(GLOB SOURCES CONFIGURE_DEPENDS
