@@ -3,6 +3,7 @@
 #include <GWCA/GameEntities/Camera.h>
 
 #include <GWCA/Managers/CameraMgr.h>
+#include <GWCA/Managers/GameThreadMgr.h>
 #include <GWCA/Managers/UIMgr.h>
 
 #include <GWToolbox.h>
@@ -41,9 +42,11 @@ namespace {
     }
 
     void ApplyRotationSpeed(float multiplier) {
-        if (!SetRotationSpeed_Ret) return;
-        const auto preference_speed = static_cast<int32_t>(GW::UI::GetPreference(GW::UI::NumberPreference::CameraRotationSpeed));
-        SetRotationSpeed_Ret(static_cast<float>(preference_speed) / 100.f * multiplier);
+        GW::GameThread::Enqueue([multiplier] {
+            if (!SetRotationSpeed_Ret) return;
+            const auto preference_speed = static_cast<int32_t>(GW::UI::GetPreference(GW::UI::NumberPreference::CameraRotationSpeed));
+            SetRotationSpeed_Ret(static_cast<float>(preference_speed) / 100.f * multiplier);
+        });
     }
 
     void OnSetCameraMode(uint32_t camera_mode, bool enabled) {
@@ -233,6 +236,8 @@ void CameraUnlockModule::Terminate()
     }
     if (SetRotationSpeed_Func) {
         GW::Hook::RemoveHook(SetRotationSpeed_Func);
+        // Frees the trampoline; an ApplyRotationSpeed still queued must not call it.
+        SetRotationSpeed_Ret = nullptr;
     }
 }
 
