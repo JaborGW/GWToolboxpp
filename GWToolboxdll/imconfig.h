@@ -72,9 +72,8 @@
 //---- Define constructor and implicit cast operators to convert back<>forth between your math types and ImVec2/ImVec4.
 // This will be inlined as part of ImVec2 and ImVec4 class declarations.
 
-// Lowercase to match the actual vendored path (Dependencies/GWCA/include/) - tolerated on Windows' case-insensitive filesystem, but Linux/Emscripten's case-sensitive one needs it exact.
-#include <GWCA/include/GWCA/stdafx.h>
-#include <GWCA/include/GWCA/GameContainers/GamePos.h>
+#include <GWCA/stdafx.h>
+#include <GWCA/GameContainers/GamePos.h>
 
 #define IM_VEC2_CLASS_EXTRA                                                 \
         ImVec2(const GW::Vec2f& f) { x = f.x; y = f.y; }                    \

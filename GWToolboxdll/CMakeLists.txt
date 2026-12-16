@@ -32,7 +32,7 @@ if(EMSCRIPTEN)
 
     target_include_directories(GWToolbox_DLL PRIVATE
         "${PROJECT_SOURCE_DIR}/Dependencies"
-        "${PROJECT_SOURCE_DIR}/Dependencies/GWCA/include"
+        "${GWCA_INCLUDE_DIR}"
         "${PROJECT_SOURCE_DIR}/Dependencies/GWCA/source"
         "${CMAKE_CURRENT_SOURCE_DIR}"
     )
@@ -279,7 +279,7 @@ target_compile_definitions(GWToolbox_DLL PRIVATE
 
 target_include_directories(GWToolbox_DLL PRIVATE
     "${PROJECT_SOURCE_DIR}/Dependencies"
-    "${PROJECT_SOURCE_DIR}/Dependencies/GWCA/include"
+    "${GWCA_INCLUDE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${GWTOOLBOX_RESOURCE_INCLUDE_DIR}"
     )

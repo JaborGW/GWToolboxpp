@@ -15,7 +15,7 @@ add_executable(bake_pathing EXCLUDE_FROM_ALL
 target_include_directories(bake_pathing PRIVATE
     "${CMAKE_CURRENT_BINARY_DIR}"
     "${PROJECT_SOURCE_DIR}/GWToolboxdll"
-    "${PROJECT_SOURCE_DIR}/Dependencies/GWCA/include")
+    "${GWCA_INCLUDE_DIR}")
 target_compile_options(bake_pathing PRIVATE -Wall -Wextra)
 set_source_files_properties("${PROJECT_SOURCE_DIR}/GWToolboxdll/Utils/GwDat/xentax.cpp"
     PROPERTIES COMPILE_OPTIONS -w)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <GWCA/Constants/Constants.h>
+#include <GWCA/Utilities/Contracts.h>
 #include <ToolboxIni.h>
 #include <Utils/SettingsDoc.h>
 #include <glaze/glaze.hpp>
@@ -29,8 +30,8 @@ namespace PluginUtils {
 
     std::string WikiUrl(const std::wstring& term);
     std::string WikiUrl(const std::string& term);
-    void OpenWiki(const std::wstring& term);
-    void SearchWiki(const std::wstring& term);
+    void OpenWiki(const std::wstring& term) GWCA_GAME_THREAD;
+    void SearchWiki(const std::wstring& term) GWCA_GAME_THREAD;
 
     // Reposition a rect within its container to make sure it isn't overflowing it.
     ImVec4& ClampRect(ImVec4& rect, const ImVec4& viewport);
@@ -168,8 +169,8 @@ namespace PluginUtils {
         // Recycle this EncString by passing a new string to decode.
         // Set sanitise to true to automatically remove guild tags etc from the string
         void reset(const wchar_t* _enc_string = nullptr, bool sanitise = true);
-        std::wstring& wstring();
-        std::string& string();
+        std::wstring& wstring() GWCA_GAME_THREAD;
+        std::string& string() GWCA_GAME_THREAD;
 
         [[nodiscard]] const std::wstring& encoded() const
         {
