@@ -998,7 +998,7 @@ IDirect3DTexture9** Resources::GetProfessionIcon(GW::Constants::Profession p)
     const auto texture = new IDirect3DTexture9*;
     *texture = nullptr;
     profession_icons[prof_id] = texture;
-    if (profession_icon_urls[prof_id][0]) {
+    if (prof_id < profession_icon_urls.size() && profession_icon_urls[prof_id][0]) {
         const auto path = GetPath(PROF_ICONS_PATH);
         EnsureFolderExists(path);
         wchar_t local_image[MAX_PATH];
