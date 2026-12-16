@@ -106,15 +106,28 @@ namespace {
 
 
     GW::UI::UIInteractionCallback OnUiRoot_UICallback_Func = nullptr, OnUiRoot_UICallback_Ret = nullptr;
+    bool terminating_from_ui_root = false;
+
+    void RemoveUiRootHook()
+    {
+        if (OnUiRoot_UICallback_Func) GW::Hook::RemoveHook(OnUiRoot_UICallback_Func);
+    }
 
     // Hook the "Exit Game" button on logout prompt to ensure toolbox closes gracefully
     void OnUiRoot_UICallback(GW::UI::InteractionMessage* message, void* wparam, void* lparam)
     {
         GW::Hook::EnterHook();
-        if (message->message_id == GW::UI::UIMessage::kDestroyFrame) {
+        const auto exiting = message->message_id == GW::UI::UIMessage::kDestroyFrame;
+        if (exiting) {
+            terminating_from_ui_root = true;
             GWToolbox::ForceTerminate();
         }
         OnUiRoot_UICallback_Ret(message, wparam, lparam);
+        if (exiting) {
+            terminating_from_ui_root = false;
+            // Removing the hook frees the trampoline called above, so only now; still inside EnterHook so the dll stays loaded.
+            RemoveUiRootHook();
+        }
         GW::Hook::LeaveHook();
     }
 
@@ -1297,7 +1310,7 @@ void GWToolbox::UpdateTerminating(float delta_f, bool panicking)
 
     DetachRenderCallback();
     DetachGameLoopCallback();
-    if (OnUiRoot_UICallback_Func) GW::Hook::RemoveHook(OnUiRoot_UICallback_Func);
+    if (!terminating_from_ui_root) RemoveUiRootHook();
 
     GW::DisableHooks();
 
