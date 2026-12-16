@@ -1,7 +1,11 @@
 #pragma once
 
 #include <GWCA/Constants/Constants.h>
+#if __has_include(<GWCA/Utilities/Contracts.h>)
 #include <GWCA/Utilities/Contracts.h>
+#else
+#define GWCA_GAME_THREAD
+#endif
 #include <ToolboxIni.h>
 #include <Utils/SettingsDoc.h>
 #include <glaze/glaze.hpp>

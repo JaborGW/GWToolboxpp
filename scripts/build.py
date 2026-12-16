@@ -41,6 +41,9 @@ def parse_arguments():
     parser.add_argument("--jobs", type=int, help="parallel build jobs (default: all cores; CMake caps compiles at 8)")
     parser.add_argument("--clean", action="store_true", help="clean the targets given, or the whole llvm-mingw build folder")
     parser.add_argument("--rebuild", action="store_true", help="clean the targets, then build them")
+    parser.add_argument("--gwca", choices=["release", "open"],
+                        help="GWCA headers to build against: the pinned release's, or the open GWCA's with its contracts "
+                        "(default: what the build folder was configured with; a new one uses open)")
     parser.add_argument("--no-linux", action="store_true", help="don't build the Linux launcher")
     parser.add_argument("--no-appimage", action="store_true", help="don't pack the Linux launcher into GWToolbox.AppImage")
     parser.add_argument("--msvc-diagnostics", action="store_true",
@@ -89,10 +92,14 @@ def build_mingw(log, arguments, targets):
             return
 
         remove_empty_objects(build_dir)
-        # Ninja re-runs CMake by itself when a CMake file changes, so only a new build folder needs configuring.
-        if not has_build_files():
+        # Ninja re-runs CMake when a CMake file changes; only a new build folder or another GWCA needs configuring.
+        gwca_changes = arguments.gwca and cmake_cache_value(build_dir, "GWTOOLBOX_GWCA_HEADERS") != arguments.gwca
+        if not has_build_files() or gwca_changes:
             log.step("configuring preset %s into %s" % (arguments.preset, os.path.relpath(build_dir, REPO_ROOT)))
-            run(log, [cmake, "--preset", arguments.preset], "configure")
+            configure = [cmake, "--preset", arguments.preset]
+            if arguments.gwca:
+                configure.append("-DGWTOOLBOX_GWCA_HEADERS=" + arguments.gwca)
+            run(log, configure, "configure")
 
         command = [cmake, "--build", build_dir]
         if arguments.jobs:

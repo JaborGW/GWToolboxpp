@@ -59,7 +59,7 @@ endif()
 # those: a plugin that uses one fails its build and its dll is deleted. (A linker launcher, because POST_BUILD commands
 # can only be added in the directory that creates the target.)
 if(GWTOOLBOX_PLUGINS_OPEN_GWCA)
-    set(GWCA_OPEN_SOURCE_DIR "${PROJECT_SOURCE_DIR}/../GWCA" CACHE PATH "gwca_open checkout (branch open-abi)")
+    include(gwca)
     if(NOT EXISTS "${GWCA_OPEN_SOURCE_DIR}/tools/plugin_exports.py")
         message(FATAL_ERROR "GWTOOLBOX_PLUGINS_OPEN_GWCA needs the gwca_open checkout: set GWCA_OPEN_SOURCE_DIR")
     endif()
