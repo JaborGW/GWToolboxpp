@@ -158,7 +158,7 @@ namespace {
     void UpdateBoundsLines();                                                             // forward decl (early)
     void EnsureLightweightMapInfo(GW::Constants::MapID map_id, const char* caller = "?"); // forward decl (early)
     const CachedMapInfo* GetCachedMapInfo(GW::Constants::MapID map_id);                   // forward decl (early)
-    uint32_t GetMapFileId(GW::Constants::MapID map_id, GW::Constants::InstanceType instance = GW::Constants::InstanceType::Outpost);
+    uint32_t GetMapFileId(GW::Constants::MapID map_id, std::optional<GW::Constants::InstanceType> instance = std::nullopt);
     bool GamePosToWorldMapForMap(const GW::Vec2f& game_pos, GW::Constants::MapID map_id,
         const Pathing::Vec2f& game_bounds_min, const Pathing::Vec2f& game_bounds_max,
         GW::Vec2f& world_map_pos); // forward decl (early)
@@ -415,7 +415,7 @@ namespace {
     };
     std::vector<PortalPair> FindPortalPairs(GW::Constants::MapID map_a, GW::Constants::MapID map_b); // forward decl
     const struct CachedMapInfo* GetCachedMapInfo(GW::Constants::MapID map_id);                       // forward decl
-    uint32_t GetMapFileId(GW::Constants::MapID map_id, GW::Constants::InstanceType instance);
+    uint32_t GetMapFileId(GW::Constants::MapID map_id, std::optional<GW::Constants::InstanceType> instance);
     GW::GamePos ToCurrentMapCoords(const GW::GamePos& pos, GW::Constants::MapID src_map);            // forward decl
 
     Pathing::MilePath* LoadMapFromDAT(GW::Constants::MapID map_id, bool allow_load)
@@ -2380,11 +2380,12 @@ namespace {
         return result;
     }
 
-    uint32_t GetMapFileId(GW::Constants::MapID map_id, GW::Constants::InstanceType instance)
+    uint32_t GetMapFileId(GW::Constants::MapID map_id, std::optional<GW::Constants::InstanceType> instance)
     {
         if (const auto found = file_id_overrides.find(map_id); found != file_id_overrides.end()) {
-            if (instance == GW::Constants::InstanceType::Outpost && found->second.outpost) return found->second.outpost;
-            if (instance != GW::Constants::InstanceType::Outpost && found->second.explorable) return found->second.explorable;
+            if (!instance) instance = map_id == GW::Map::GetMapID() ? GW::Map::GetInstanceType() : GW::Constants::InstanceType::Explorable;
+            if (*instance == GW::Constants::InstanceType::Outpost && found->second.outpost) return found->second.outpost;
+            if (*instance != GW::Constants::InstanceType::Outpost && found->second.explorable) return found->second.explorable;
         }
         return ResolveMapFileId(map_id);
     }
@@ -2743,7 +2744,7 @@ void PathfindingWindow::Terminate()
     astar = nullptr;
 }
 
-uint32_t PathfindingWindow::GetMapFileId(GW::Constants::MapID map_id, GW::Constants::InstanceType instance)
+uint32_t PathfindingWindow::GetMapFileId(GW::Constants::MapID map_id, std::optional<GW::Constants::InstanceType> instance)
 {
     return ::GetMapFileId(map_id, instance);
 }

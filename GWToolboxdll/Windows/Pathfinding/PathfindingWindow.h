@@ -2,6 +2,8 @@
 
 #include <GWCA/Constants/Constants.h>
 
+#include <optional>
+
 #include <ToolboxModule.h>
 #include <Windows/Pathfinding/Pathing.h>
 
@@ -85,9 +87,9 @@ public:
     // True if `p` is the inter-map break sentinel in CalculateRoute output.
     static bool IsRouteBreak(const GW::Vec2f& p);
 
-    // Robust file_hash lookup (GW::AreaInfo -> runtime table -> constant_maps_info);
     // GW::Map::GetMapInfo() alone returns 0 for outposts and many maps.
-    static uint32_t GetMapFileId(GW::Constants::MapID map_id, GW::Constants::InstanceType instance = GW::Constants::InstanceType::Outpost);
+    // No instance: the current map's is the one we're in, any other map's is explorable.
+    static uint32_t GetMapFileId(GW::Constants::MapID map_id, std::optional<GW::Constants::InstanceType> instance = std::nullopt);
 
     static bool GetNextPortalToward(
         GW::Constants::MapID from_map,
